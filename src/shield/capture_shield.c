@@ -272,29 +272,6 @@ capture_shield_build_mask(struct protected_output_source *protected_source,
 		pixman_region32_subtract(mask, mask, &occluder);
 		pixman_region32_fini(&occluder);
 	}
-
-	for (int32_t i = 0; i < 4; i++) {
-		LayerSurface *l;
-		wl_list_for_each(l, &m->layers[i], link) {
-			if (!l->scene || &l->scene->node == target_node || !l->mapped ||
-				!capture_shield_node_is_above(&l->scene->node, target_node)) {
-				continue;
-			}
-
-			struct wlr_box box;
-			if (!capture_shield_scene_box(
-					&l->scene->node, capture_shield_layer_current_box(l), m,
-					protected_source->output, buffer, &box)) {
-				continue;
-			}
-
-			pixman_region32_t occluder;
-			pixman_region32_init_rect(&occluder, box.x, box.y, box.width,
-									  box.height);
-			pixman_region32_subtract(mask, mask, &occluder);
-			pixman_region32_fini(&occluder);
-		}
-	}
 }
 
 static void
@@ -378,7 +355,7 @@ static void capture_shield_blacken_dmabuf(
 		wlr_render_pass_add_rect(pass,
 								 &(struct wlr_render_rect_options){
 									 .box = box,
-									 .color = {0},
+									 .color = {0.0f, 0.0f, 0.0f, 1.0f},
 									 .blend_mode = WLR_RENDER_BLEND_MODE_NONE,
 								 });
 		capture_shield_add_damage(frame, &box);
